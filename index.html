@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Princess 🎀</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Quicksand:wght@500&display=swap');
+
+        :root {
+            --soft-pink: #ffdae9;
+            --bubblegum: #ff85a1;
+            --strawberry: #ff477e;
+            --cream: #fff5f8;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--soft-pink);
+            background-image: radial-gradient(#ffffff 1px, transparent 1px);
+            background-size: 25px 25px;
+            overflow: hidden; touch-action: manipulation;
+        }
+
+        /* Fireworks Layer */
+        #fireworks-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+        /* Floating Assistant Character */
+        .character-float {
+            position: fixed; bottom: 20px; right: 20px; z-index: 1000;
+            text-align: center; animation: bounce 3s infinite ease-in-out;
+        }
+        .bubble {
+            background: white; border-radius: 15px; padding: 5px 12px;
+            border: 2px solid var(--bubblegum); font-size: 0.8rem;
+            color: var(--strawberry); font-weight: bold; margin-bottom: 5px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: relative;
+        }
+        .bubble::after {
+            content: ''; position: absolute; bottom: -10px; right: 20px;
+            border-width: 10px 10px 0; border-style: solid;
+            border-color: white transparent transparent;
+        }
+        .assistant-img { width: 80px; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.1)); }
+
+        /* Sticker Overlay Style */
+        .sticker { position: absolute; width: 65px; pointer-events: none; z-index: 15; }
+        .s-top-left { top: -25px; left: -25px; transform: rotate(-15deg); }
+        .s-bottom-right { bottom: -25px; right: -25px; transform: rotate(15deg); }
+
+        /* Pages & Cards */
+        .page {
+            display: none; width: 100%; height: 100vh;
+            justify-content: center; align-items: center;
+            flex-direction: column; position: absolute; z-index: 10;
+        }
+        .show { display: flex; animation: cardPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes cardPop { 0% { transform: scale(0.5) rotate(-5deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+
+        .card {
+            width: 85%; max-width: 380px; background: var(--cream);
+            padding: 25px 20px; border-radius: 40px; text-align: center;
+            box-shadow: 0 15px 0px var(--bubblegum), 0 20px 40px rgba(0,0,0,0.1);
+            border: 4px dashed var(--bubblegum); position: relative;
+        }
+
+        /* Games */
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+        .m-card { 
+            aspect-ratio: 1; background: var(--soft-pink); border-radius: 10px; 
+            display:flex; align-items:center; justify-content:center; overflow: hidden; 
+            border: 2px solid white; cursor: pointer; position: relative;
+            transition: transform 0.4s; transform-style: preserve-3d;
+        }
+        .m-card img { width: 100%; height: 100%; object-fit: cover; display: none; pointer-events: none; }
+        .m-card.flipped { transform: rotateY(180deg); background: white; }
+        .m-card.flipped img { display: block; }
+        .m-card::after { content: '🎁'; font-size: 1.2rem; }
+        .m-card.flipped::after { content: none; }
+
+        #searchArea { height: 180px; position: relative; background: #fff0f5; border-radius: 20px; overflow: hidden; border: 2px solid var(--soft-pink); margin: 10px 0; }
+        .decoy { position: absolute; font-size: 18px; opacity: 0.6; pointer-events: none; }
+        .hidden-heart { position: absolute; font-size: 14px; opacity: 0.25; cursor: pointer; z-index: 20; transition: 0.3s; }
+        
+        .polaroid { background: white; padding: 6px 6px 15px 6px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border: 1px solid #eee; transition: 0.3s; }
+        .pic-placeholder { width: 80px; height: 80px; background: #fdf2f5; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .pic-placeholder img { width: 100%; height: 100%; object-fit: cover; }
+        
+        button {
+            background: var(--strawberry); color: white; border: none;
+            padding: 10px 25px; border-radius: 50px; cursor: pointer;
+            font-family: 'Fredoka', sans-serif; font-weight: 600;
+            box-shadow: 0 4px 0px #ad1457; transition: 0.2s; margin-top: 10px;
+        }
+        button:active { transform: translateY(2px); box-shadow: 0 2px 0px #ad1457; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    </style>
+</head>
+<body>
+
+<audio id="bgMusic" loop>
+    <source src="Sixpence None the Richer - Kiss Me (Official Video) - Gabriel Ezequiel.mp3" type="audio/mpeg">
+</audio>
+
+<div id="fireworks-layer"></div>
+
+<div class="character-float">
+    <div class="bubble" id="status">Hi my gorgeous baby!!! 🦖</div>
+    <img src="https://i.ibb.co/9m3g5SMh/amazed-sparkle.gif" class="assistant-img" id="mainChar">
+</div>
+
+<div class="page show" id="p1">
+    <div class="card">
+        <img src="https://i.ibb.co/0ycKqbrR/animal-bear-1.gif" class="sticker s-top-left">
+        <span style="font-size: 5rem;">💌</span>
+        <h1>Open me!!!! click the button baby</h1>
+        <button onclick="startJourney()"> u can see my insides na🎀</button>
+    </div>
+</div>
+
+<div class="page" id="p2">
+    <div class="card">
+        <span style="font-size: 3rem;">🪄</span>
+        <h2>this is crafted with love and cum HAHAHAHHAHAH eme</h2>
+        <h1 style="color: var(--bubblegum);">urr bottoom patootiee</h1>
+        <button onclick="go(3)"> keep clicking ✨</button>
+    </div>
+</div>
+
+<div class="page" id="p3">
+    <h1 style="color: white; text-shadow: 3px 3px var(--strawberry); font-size: 3rem; text-align: center;">FOR YOU! ❤️</h1>
+    <img src="https://i.ibb.co/Qvn2Q8M4/peach-goma-peach-and-goma.gif" style="width: 150px;">
+    <button onclick="go(4)">next na??.. 🧸</button>
+</div>
+
+<div class="page" id="p4">
+    <div class="card">
+        <h2> to my lovable baby,</h2>
+        <p style="font-size: 0.85rem; text-align: left; line-height: 1.4; max-height: 150px; overflow-y: auto;">
+            hii love!!! i made this kasi i was bored and then ano out of curiousity HAHAHAHAHHAHA, it was supposed to be done gahapon but ano sige pa nako syag i revised and also nag pa help ko ani kay ai baby sa pag make og code kasi i dont know how to code baya HAHAHAHHAHAHAHA, so um i hope you like it!! i love you so much baby, you are my everything and i hope we can be together forever hehehhe <3 I wanted to make you something as special and fun as you are.btw, I’ve hidden some of our memories and a few of my hearts in this little world—see if you can find them all!
+            Think you can match all our photos in under 60 seconds? I bet you can’t find all the hidden hearts without a hint! 😜 Now, go win those games so you can get to the surprise at the end! <br><br>
+        </p>
+        <button onclick="go(5)">yeyy!!! u can play games🎮</button>
+    </div>
+</div>
+
+<div class="page" id="p5">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: bold; color: var(--strawberry); margin-bottom:5px;">
+            <span id="memTimerText">Time: 60s</span>
+            <span>Matched: <span id="matchCount">0</span>/10</span>
+        </div>
+        <div class="grid" id="memoryGrid"></div>
+        <button id="memRetryBtn" onclick="initMemory()" style="display:none; background: #607d8b;">Try Again 🔄</button>
+        <button id="win5" style="display:none" onclick="go(6)">next na love!!!</button>
+    </div>
+</div>
+
+<div class="page" id="p6">
+    <div class="card">
+        <h3>Find my 10 Hidden Hearts! 🔍</h3>
+        <p><b>Found: <span id="count6">0</span>/10</b></p>
+        <div id="searchArea"></div>
+        <div style="display:flex; gap:10px; justify-content:center;">
+            <button onclick="giveHint()" style="font-size:0.7rem;">Hint 💡</button>
+            <button id="retryBtn" onclick="initHiddenGame()" style="display:none; font-size:0.7rem; background:#607d8b;">Retry 🔄</button>
+            <button id="win6" style="display:none" onclick="go(7)">yeyy!! congrats, u can proceed now✨</button>
+        </div>
+    </div>
+</div>
+
+<div class="page" id="p7">
+    <div class="card">
+        <h3>Give me a Hug!</h3>
+        <div style="font-size: 3.5rem; cursor: grab; margin: 10px;" id="dragItem" draggable="true">🧸</div>
+        <div id="dropTarget" style="width: 90px; height: 90px; border: 3px dotted var(--bubblegum); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 15px auto;">❓</div>
+        <button id="win7" style="display:none" onclick="go(8)">next napod📸</button>
+    </div>
+</div>
+
+<div class="page" id="p8">
+    <div class="card">
+        <img src="https://i.ibb.co/B2GhdN59/cutie.gif" class="sticker s-bottom-right">
+        <h3>Our Memories 📸</h3>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0;">
+            <div class="polaroid" style="transform: rotate(-3deg);"><div class="pic-placeholder"><img src="https://i.ibb.co/svHqhVMc/pic1.jpg"></div></div>
+            <div class="polaroid" style="transform: rotate(2deg);"><div class="pic-placeholder"><img src="https://i.ibb.co/prhg9qDZ/pic11.jpg"></div></div>
+            <div class="polaroid" style="transform: rotate(-2deg);"><div class="pic-placeholder"><img src="https://i.ibb.co/RG1yDXr8/pic15.jpg"></div></div>
+            <div class="polaroid" style="transform: rotate(3deg);"><div class="pic-placeholder"><img src="https://i.ibb.co/zq4Wb1C/pic9.jpg"></div></div>
+            <div class="polaroid" style="transform: rotate(-1deg);"><div class="pic-placeholder"><img src="https://i.ibb.co/nq2Rgdbt/pic2.jpg"></div></div>
+            <div class="polaroid" style="transform: rotate(4deg);"><div class="pic-placeholder"><img src="https://i.ibb.co/SwV7MK32/pic13.jpg"></div></div>
+        </div>
+        <button onclick="go(9)">bleeee, next na ♾️</button>
+    </div>
+</div>
+
+<div class="page" id="p9">
+    <div class="card">
+        <span style="font-size: 4rem;">♾️</span>
+        <h1>I Love You!</h1>
+        <p>You're my everything. Every day with you makes me happy. You make my world brighter and my heart lighter. I love the way you make me laugh and the way you understand me. You are not just my girlfriend, you are my best friend and the person I want to spend my life with. I feel safe with you, and I feel complete when you are by my side. I promise to love you, to care for you, and to choose you always. You are my favorite person, my happiness, and my forever."</p>
+        <button onclick="location.reload()">ganahan ka? i replay balik heheehhehe</button>
+    </div>
+</div>
+
+<script>
+    let current = 1;
+    let memTimer, huntTimer;
+    const music = document.getElementById('bgMusic');
+
+    const phrases = {
+        1: "Hi my baby! 🦖", 2: "I made this oh, looks cute diba?! 🪄", 3: "Look! Heart sparkles! ❤️",
+        4: "Read this... 🌸", 5: "Match the photos baby! 🦖", 6: "Find the hearts! 🔍",
+        7: "Give me a hug love! 🧸", 8: "Our memories... 📸", 9: "I Love you always! ♾️"
+    };
+
+    function startJourney() {
+        music.play().catch(e => console.log("Music blocked."));
+        go(2);
+    }
+
+    function go(num) {
+        current = num;
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('show'));
+        document.getElementById('p'+num).classList.add('show');
+        document.getElementById('status').innerText = phrases[num];
+        if(num === 5) initMemory();
+        if(num === 6) initHiddenGame();
+        if(num === 7) initDrag();
+    }
+
+    // Parametric Heart Fireworks
+    function createHeartFirework() {
+        const layer = document.getElementById('fireworks-layer');
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2;
+        for (let i = 0; i < 35; i++) {
+            const t = Math.random() * 2 * Math.PI;
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+            const dot = document.createElement('div');
+            dot.innerHTML = ['💖','✨','🌸','❤️'][Math.floor(Math.random()*4)];
+            dot.style.position = 'absolute';
+            dot.style.left = centerX + 'px'; dot.style.top = centerY + 'px';
+            dot.style.fontSize = '18px'; dot.style.pointerEvents = 'none';
+            layer.appendChild(dot);
+            const scale = current === 3 ? 16 : 6; 
+            dot.animate([
+                { transform: `translate(0,0) scale(0)`, opacity: 1 },
+                { transform: `translate(${x * scale}px, ${y * scale}px) scale(1.5)`, opacity: 0 }
+            ], { duration: 2500, easing: 'ease-out' }).onfinish = () => dot.remove();
+        }
+    }
+    setInterval(() => { if(current < 4) createHeartFirework(); }, 1200);
+
+    // Memory Logic (60 Seconds)
+    function initMemory() {
+        const grid = document.getElementById('memoryGrid'); grid.innerHTML = ''; 
+        let timeLeft = 60; let matched = 0; let flipped = [];
+        document.getElementById('win5').style.display = 'none';
+        document.getElementById('memRetryBtn').style.display = 'none';
+        const photoUrls = [
+            "https://i.ibb.co/N2bBGkNg/pic10.jpg",
+            "https://i.ibb.co/7dqLDWXZ/pic8.jpg",
+            "https://i.ibb.co/Z1tJKDkp/pic7.jpg",
+            "https://i.ibb.co/21tQw7tR/pic14.jpg",
+            "https://i.ibb.co/RG1yDXr8/pic15.jpg",
+            "https://i.ibb.co/ycQsm402/pic-16.jpg",
+            "https://i.ibb.co/rK82L2s3/pic-17.jpg",
+            "https://i.ibb.co/WpWTS3C4/pic-18.jpg",
+            "https://i.ibb.co/vvdKpZV6/pic-19.jpg", 
+            "https://i.ibb.co/C5byS2vt/pic20.jpg", 
+
+        ];
+        let gameIcons = [...photoUrls, ...photoUrls].sort(() => 0.5 - Math.random());
+        gameIcons.forEach(url => {
+            const c = document.createElement('div'); c.className = 'm-card';
+            const img = document.createElement('img'); img.src = url; c.appendChild(img);
+            c.onclick = function() {
+                if(flipped.length < 2 && !this.classList.contains('flipped') && timeLeft > 0) {
+                    this.classList.add('flipped'); flipped.push(this);
+                    if(flipped.length === 2) {
+                        if(flipped[0].querySelector('img').src === flipped[1].querySelector('img').src) {
+                            matched++; document.getElementById('matchCount').innerText = matched; flipped = [];
+                            if(matched === 10) { clearInterval(memTimer); document.getElementById('win5').style.display = 'block'; }
+                        } else { setTimeout(() => { flipped.forEach(x => x.classList.remove('flipped')); flipped = []; }, 700); }
+                    }
+                }
+            };
+            grid.appendChild(c);
+        });
+        clearInterval(memTimer);
+        memTimer = setInterval(() => {
+            timeLeft--; document.getElementById('memTimerText').innerText = `Time: ${timeLeft}s`;
+            if(timeLeft <= 0) { clearInterval(memTimer); document.getElementById('memRetryBtn').style.display = 'inline-block'; }
+        }, 1000);
+    }
+
+    // Heart Hunt Logic
+    function initHiddenGame() {
+        const area = document.getElementById('searchArea'); area.innerHTML = '';
+        let found = 0; let timeLeft = 40;
+        document.getElementById('win6').style.display = 'none';
+        document.getElementById('retryBtn').style.display = 'none';
+        document.getElementById('count6').innerText = '0';
+        for(let i=0; i<75; i++) {
+            const d = document.createElement('div'); d.className = 'decoy';
+            d.innerHTML = ['🌸','✨','🍥','🎀','🍭','🦋','⭐'][Math.floor(Math.random()*7)];
+            d.style.left = Math.random()*92+'%'; d.style.top = Math.random()*92+'%';
+            area.appendChild(d);
+        }
+        for(let i=0; i<10; i++) {
+            const h = document.createElement('div'); h.className = 'hidden-heart'; h.innerHTML = '💖';
+            h.style.left = 5+Math.random()*85+'%'; h.style.top = 5+Math.random()*85+'%';
+            h.onclick = function() {
+                if(!this.dataset.found && timeLeft > 0) {
+                    this.dataset.found = true; this.style.opacity = "1"; this.style.filter = "drop-shadow(0 0 5px gold)";
+                    found++; document.getElementById('count6').innerText = found;
+                    if(found === 10) { clearInterval(huntTimer); document.getElementById('win6').style.display = 'block'; }
+                }
+            };
+            area.appendChild(h);
+        }
+        clearInterval(huntTimer);
+        huntTimer = setInterval(() => {
+            timeLeft--; if(timeLeft <= 0) { clearInterval(huntTimer); document.getElementById('retryBtn').style.display = 'block'; }
+        }, 1000);
+    }
+
+    function giveHint() {
+        const h = document.querySelector('.hidden-heart:not([data-found])');
+        if(h) { h.style.opacity = "1"; setTimeout(() => { if(!h.dataset.found) h.style.opacity = "0.25"; }, 800); }
+    }
+
+    function initDrag() {
+        const item = document.getElementById('dragItem'); const target = document.getElementById('dropTarget');
+        item.ondragstart = (e) => e.dataTransfer.setData("text", "bear");
+        target.ondragover = (e) => e.preventDefault();
+        target.ondrop = (e) => { target.innerHTML = '🧸'; item.style.display = 'none'; document.getElementById('win7').style.display = 'block'; };
+    }
+</script>
+</body>
+</html>
